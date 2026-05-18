@@ -1,0 +1,98 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+
+\title{Referencia MIPS32}
+\author{Angel Gabriel}
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Comandos Principales}
+Nombre - Sintaxis - Formato de Instrucción
+
+\subsection{Add - add - R}
+Formato MIPS: \texttt{add \$s1, \$s2, \$s3}\\
+Formato Pseudo: \texttt{C = A + B}\\
+Descripción:\\
+\texttt{\$s1} = Registro destino\\
+\texttt{\$s2 \& \$s3} = Registros de operación\\
+Resumen: Realiza la suma de dos registros y almacena el resultado en un tercer registro.
+
+\subsection{AddImmediate - addi - I}
+Formato MIPS: \texttt{addi \$rt, \$rs, I}\\
+Formato Pseudo: \texttt{C = A + I}\\
+Descripción:\\
+\texttt{\$rt} = Registro destino\\
+\texttt{\$rs} = Registro fuente\\
+\texttt{I} = Valor constante de 16 bits\\
+Resumen: Suma el contenido de un registro con un valor inmediato y guarda el resultado en otro registro.
+
+\subsection{Load Word - lw - I}
+Formato MIPS: \texttt{lw \$rt, offset(\$rs)}\\
+Formato Pseudo: \texttt{C = Memoria[A + offset]}\\
+Descripción:\\
+\texttt{\$rt} = Registro destino\\
+\texttt{offset(\$rs)} = Dirección de memoria calculada como \texttt{\$rs + offset} \\
+Resumen: Lee una palabra de 32 bits de la memoria y la almacena en un registro.
+
+\subsection{Store Word - sw - I}
+Formato MIPS: \texttt{sw \$rt, offset(\$rs)}\\
+Formato Pseudo: \texttt{Memoria[A + offset] = B}\\
+Descripción:\\
+\texttt{\$rt} = Registro fuente\\
+\texttt{offset(\$rs)} = Dirección de memoria calculada como \texttt{\$rs + offset}\\
+Resumen: Escribe el contenido de un registro en una palabra en memoria.
+
+\subsection{Shift left logical - sll - R}
+Formato MIPS: \texttt{sll \$rd, \$rt, Amp}\\
+Formato Pseudo: \texttt{C = A << Amp}\\
+Descripción:\\
+\texttt{\$rd} = Registro destino\\
+\texttt{\$rt} = Registro a desplazar\\
+\texttt{Amp} = Cantidad de desplazamiento (5 bits, 0--31)\\
+Resumen: Desplaza lógicamente hacia la izquierda el valor de un registro e inserta ceros en los bits menos significativos; el resultado se guarda en otro registro.
+
+\subsection{Shift right logical - srl - R}
+Formato MIPS: \texttt{srl \$rd, \$rt, Amp}\\
+Formato Pseudo: \texttt{C = A >> Amp}\\
+Descripción:\\
+\texttt{\$rd} = Registro destino\\
+\texttt{\$rt} = Registro a desplazar\\
+\texttt{Amp} = Cantidad de desplazamiento (5 bits, 0--31)\\
+Resumen: Desplaza lógicamente hacia la derecha el valor de un registro e inserta ceros en los bits más significativos; el resultado se guarda en otro registro.
+
+\subsection{Branch on Equal - beq - I}
+Formato MIPS: \texttt{beq \$rs, \$rt, offset}\\
+Formato Pseudo: \texttt{if (A == B) goto LABEL}\\
+Descripción:\\
+\texttt{\$rs}, \texttt{\$rt} = Registros a comparar\\
+\texttt{offset} = Desplazamiento de 16 bits con signo\\
+Resumen: Si los dos registros son iguales, salta a la dirección; en caso contrario, continúa con la siguiente instrucción.
+
+\newpage
+
+\subsection{Branch on Not Equal - bne - I}
+Formato MIPS: \texttt{bne \$rs, \$rt, offset}\\
+Formato Pseudo: \texttt{if (A != B) goto LABEL}\\
+Descripción:\\
+\texttt{\$rs}, \texttt{\$rt} = Registros a comparar\\
+\texttt{offset} = Desplazamiento de 16 bits con signo\\
+Resumen: Si los dos registros son diferentes, salta a la dirección; si son iguales, continúa con la siguiente instrucción.
+
+\subsection{Jump - j - J}
+Formato MIPS: \texttt{j target}\\
+Formato Pseudo: \texttt{goto LABEL}\\
+Descripción:\\
+\texttt{target} = Dirección de salto de 26 bits\
+Resumen: Salta incondicionalmente a la dirección.
+
+\subsection{Jump and Link - jal - J}
+Formato MIPS: \texttt{jal target}\\
+Formato Pseudo: \texttt{\$ra = PC+4; goto LABEL}\\
+Descripción:\\
+\texttt{target} = Dirección de salto de 26 bits\\
+\texttt{\$ra} = Registro \$31, Donde se guarda automáticamente la dirección de retorno\\
+Resumen: Salta incondicionalmente a la dirección objetivo y guarda la dirección de la siguiente instrucción en el registro.
+\end{document}
