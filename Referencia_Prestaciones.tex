@@ -1,0 +1,112 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\title{Referencia Prestaciones}
+\author{Angel Gabriel}
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+
+\section*{Definición de Prestaciones}
+\[
+\text{Prestaciones}_X = \frac{1}{\text{Tiempo de ejecución}_X}
+\]
+\textbf{Descripción:} Las prestaciones de un computador X son inversamente proporcionales al tiempo que tarda en ejecutar una tarea.
+\\\textbf{Variables:} Prestaciones\(_X\) (capacidad de procesamiento), Tiempo de ejecución\(_X\) (tiempo total de la tarea).  
+\\\textbf{Resumen:} Menor tiempo de ejecución implica mayores prestaciones.
+
+\section*{Prestaciones Relativas}
+\[
+\frac{\text{Prestaciones}_X}{\text{Prestaciones}_Y} = \frac{\text{Tiempo}_Y}{\text{Tiempo}_X} = n
+\]
+\textbf{Descripción:} Indica cuántas veces es más rápido el computador X que el Y.  
+\\\textbf{Variables:} \(n\) (factor de velocidad), Prestaciones\(_X\), Prestaciones\(_Y\), Tiempo\(_X\), Tiempo\(_Y\).  
+\\\textbf{Resumen:} La relación de prestaciones es inversa a la relación de tiempos.
+
+\section*{Tiempo de CPU (Ecuación Básica)}
+\[
+\text{Tiempo de CPU} = \frac{\text{Ciclos de reloj de CPU}}{\text{Frecuencia de reloj}} = \text{Ciclos de reloj de CPU} \times \text{Tiempo del ciclo de reloj}
+\]
+\textbf{Descripción:} Calcula el tiempo que la CPU dedica exclusivamente a un programa.  
+\\\textbf{Variables:} Tiempo de CPU, Ciclos de reloj (totales del programa), Frecuencia de reloj (en Hz, e.g., GHz), Tiempo del ciclo (inverso de la frecuencia).  
+\\\textbf{Resumen:} El tiempo de CPU depende directamente del número de ciclos y de la duración de cada ciclo.
+
+\section*{Ciclos por Instrucción (CPI) e Instrucciones}
+\[
+\text{Ciclos de reloj de CPU} = \text{Número de instrucciones} \times \text{CPI}
+\]
+\textbf{Descripción:} Descompone los ciclos totales en producto del número de instrucciones y el promedio de ciclos por instrucción.  
+\\\textbf{Variables:} Ciclos de reloj, Número de instrucciones ejecutadas, CPI.  
+\\\textbf{Resumen:} El CPI depende del hardware y la mezcla de instrucciones; el número de instrucciones depende del compilador y la ISA.
+
+\section*{Ecuación Clásica de Prestaciones de CPU}
+\[
+\text{Tiempo de ejecución} = \text{Número de instrucciones} \times \text{CPI} \times \text{Tiempo del ciclo de reloj}
+\]
+\textbf{Descripción:} Relaciona los tres factores clave del rendimiento.  
+\\\textbf{Variables:} Tiempo de ejecución, Número de instrucciones, CPI, Tiempo del ciclo de reloj.  
+\\\textbf{Resumen:} Para mejorar el rendimiento hay que reducir cualquiera de estos factores, teniendo en cuenta sus interdependencias.
+
+\section*{Cálculo de CPI Efectivo (Mezcla de Instrucciones)}
+\[
+\text{CPI} = \frac{\sum_{i=1}^{n} (\text{CPI}_i \times \text{Cantidad}_i)}{\text{Total de instrucciones}}
+\]
+\textbf{Descripción:} Promedio ponderado de ciclos por instrucción cuando hay diferentes tipos de instrucciones.  
+\\\textbf{Variables:} CPI\(_i\) (ciclos de la instrucción tipo \(i\)), Cantidad\(_i\) (número de instrucciones de tipo \(i\)), Total de instrucciones.  
+\\\textbf{Resumen:} El CPI total es la media ponderada de los CPI individuales.
+
+\section*{Ley de Amdahl}
+\[
+\text{Tiempo nuevo} = \frac{\text{Tiempo afectado}}{\text{Mejora}} + \text{Tiempo no afectado}
+\]
+\textbf{Descripción:} Estima la mejora total cuando solo se acelera una parte del sistema.  
+\\\textbf{Variables:} Tiempo nuevo (total tras la mejora), Tiempo afectado (porción que se mejora), Mejora (factor de aceleración de esa porción), Tiempo no afectado.  
+\\\textbf{Resumen:} La mejora global está limitada por la fracción no mejorada (ley de rendimientos decrecientes).
+
+\section*{Aceleración (Speedup)}
+\[
+\text{Aceleración} = \frac{\text{Tiempo antes}}{\text{Tiempo después}}
+\]
+\textbf{Descripción:} Factor de mejora obtenido tras una optimización.  
+\\\textbf{Variables:} Aceleración (veces más rápido), Tiempo antes, Tiempo después.  
+\\\textbf{Resumen:} Se usa junto con la Ley de Amdahl para calcular el beneficio real.
+
+\section*{Potencia Dinámica en CMOS (Capítulo 1.5)}
+\[
+P = C \times V^2 \times f
+\]
+\textbf{Descripción:} Potencia disipada por un circuito CMOS debido a las transiciones de los transistores.  
+\\\textbf{Variables:} \(P\) (potencia dinámica en vatios), \(C\) (carga capacitiva en faradios), \(V\) (voltaje de alimentación en voltios), \(f\) (frecuencia de conmutación en Hz).  
+\\\textbf{Resumen:} La potencia depende cuadráticamente del voltaje, linealmente de la frecuencia y la capacitancia. Reducir voltaje es clave para ahorrar energía.
+
+\newpage
+\section*{Relación de Potencias entre dos Procesadores}
+\[
+\frac{P_{\text{nuevo}}}{P_{\text{antiguo}}} = \frac{C_{\text{nuevo}}}{C_{\text{antiguo}}} \times \left(\frac{V_{\text{nuevo}}}{V_{\text{antiguo}}}\right)^2 \times \frac{f_{\text{nuevo}}}{f_{\text{antiguo}}}
+\]
+\textbf{Descripción:} Compara la potencia de dos procesadores con diferentes parámetros.  
+\\\textbf{Variables:} Relación de potencias, relación de cargas capacitivas, relación de voltajes (al cuadrado), relación de frecuencias.  
+\\\textbf{Resumen:} Pequeñas reducciones en voltaje y frecuencia pueden reducir drásticamente la potencia (ejemplo típico: \(0.85^4 = 0.52\)).
+
+\section*{Media Geométrica para Razones SPEC (Capítulo 1.7)}
+\[
+\text{GM} = \sqrt[n]{\prod_{i=1}^{n} \text{Ratio}_i}
+\]
+\textbf{Descripción:} Resumen de múltiples razones de rendimiento (SPECratio) en un solo número.  
+\\\textbf{Variables:} GM (media geométrica), \(n\) (número de programas de prueba), Ratio\(_i\) (razón SPEC del programa \(i\)).  
+\\\textbf{Resumen:} La media geométrica da la misma respuesta relativa independientemente del computador usado como referencia.
+
+\section*{Métrica SPECpower\_ssj2008}
+\[
+\text{ssj\_ops global por vatio} = \frac{\sum_{i=0}^{10} \text{ssj\_ops}_i}{\sum_{i=0}^{10} \text{potencia}_i}
+\]
+\textbf{Descripción:} Eficiencia energética de un servidor medida con la carga de trabajo SPECpower.  
+\\\textbf{Variables:} ssj\_ops\(_i\) (operaciones de negocio por segundo en el nivel de carga \(i\)), potencia\(_i\) (potencia media en vatios en ese nivel), \(i=0\ldots10\) (niveles de carga del 0\% al 100\% en incrementos del 10\%).  
+\\\textbf{Resumen:} Suma de prestaciones dividida entre suma de potencias; mide la productividad por vatio.
+
+\end{document}
