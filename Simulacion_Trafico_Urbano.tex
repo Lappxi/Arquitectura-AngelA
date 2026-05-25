@@ -1,0 +1,321 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+
+\title{Simulación de Tráfico Urbano}
+\author{Angel Aragort 31.193.267}
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introducción}
+
+La simulación de tráfico urbano es una herramienta computacional clave para entender, predecir y optimizar el flujo de vehículos en redes viales complejas. Permite analizar fenómenos como la congestión, los tiempos de viaje, la capacidad de intersecciones y el impacto de nuevas infraestructuras, sin intervenir directamente en el sistema real.
+
+El objetivo principal de este proyecto es desarrollar un modelo de simulación de tráfico urbano utilizando el lenguaje C++. La elección de C++ responde a la necesidad de un alto rendimiento computacional, gestión eficiente de memoria y capacidad para manejar estructuras de datos complejas —aspectos esenciales cuando se simulan cientos o miles de vehículos interactuando en tiempo real o acelerado.
+
+Entre los enfoques más comunes para simular tráfico se encuentran:
+
+\begin{itemize}
+    \item \textbf{Modelos macroscópicos}: Describen el tráfico como un flujo continuo (densidad, velocidad, caudal). Adecuados para redes muy grandes, pero con menor detalle individual.
+    \item \textbf{Modelos microscópicos}: Simulan cada vehículo como una entidad autónoma que sigue reglas de seguimiento (car-following), cambio de carril y respeto a semáforos. Este proyecto se enfocará en este enfoque por su realismo y flexibilidad.
+    \item \textbf{Modelos mesoscópicos}: Combinan aspectos de ambos, agrupando vehículos en paquetes.
+\end{itemize}
+
+Este proyecto se basa en el modelo microscópico para su funcionamiento, considerando cada vehículo como una entidad independiente, algo computacionalmente exigente que requiere una gran potencia de procesamiento para asegurar que todo funcione correctamente y a un ritmo manejable.
+
+\newpage
+
+\begin{table}[ht]
+    \centering
+    \begin{tabular}{|c|c|}\hline
+         ASUS TUF Gaming X870-Plus WiFi & 198.00\$ \\ \hline
+         Ryzen 9 9950X3D & 640.00\$ \\ \hline
+         G.SKILL Trident Z5 RGB 6400MT/s CL32 & 1,199.00\$ \\ \hline
+         Crucial P310 1TB SSD Gen.4 & 172.00\$ \\ \hline
+         CORSAIR RM1000x ATX 3.1 & 159.99\$ \\ \hline
+         CORSAIR Nautilus 360 RS ARGB & 99.99\$ \\ \hline
+         XFX Swift AMD Radeon RX 9060XT OC & 449.99\$ \\ \hline
+         CORSAIR 3500X RS ARGB & 79.99\$ \\ \hline 
+    \end{tabular}
+    \caption{Equipo de pruebas}
+    \label{tab:placeholder}
+\end{table}
+
+\section{Justificación de componentes}
+
+\subsection{Plataforma}
+
+Se optó por la plataforma AM5 de AMD con el chipset X870, ya que ofrece soporte para los procesadores Ryzen 9000, memoria DDR5 de alta velocidad y conectividad PCIe 5.0. Esta combinación proporciona el ancho de banda y la capacidad de expansión necesarios para manejar la carga de trabajo de la simulación, permitiendo futuras actualizaciones sin cambiar la base del sistema.
+
+\subsection{Tarjeta Madre}
+
+La ASUS TUF Gaming X870-Plus WiFi fue seleccionada por su construcción robusta, fases de alimentación de calidad y disipadores eficientes, elementos imprescindibles para mantener la estabilidad bajo cargas sostenidas como las que impone una simulación de miles de agentes. Además, incorpora WiFi 6E y múltiples puertos de alta velocidad, facilitando la conectividad con periféricos y redes de almacenamiento si se requiere mover grandes volúmenes de datos.
+
+\subsection{Procesador}
+
+Para grandes simulaciones se requiere un gran poder de procesamiento, junto a una formidable cantidad de núcleos capaces de llevar el peso de esa carga de trabajo. El 9950X3D posee 16 núcleos físicos y 32 hilos, suficiente para tareas pesadas aunque muy por debajo del rendimiento y eficiencia de un Threadripper; no obstante, también muy por debajo de su precio.
+
+\newpage
+
+\subsection{Memoria RAM}
+
+Toda la información de la simulación durante su ejecución permanece cargada en memoria, lo que aumenta exponencialmente su consumo conforme el número de agentes aumenta. Para evitar estos problemas, una enorme cantidad de memoria es necesaria para asegurar el correcto funcionamiento del programa. Sin ningún criterio estético, las memorias G.SKILL fueron elegidas meramente por su relación costo/beneficio, siendo las memorias con menor latencia, mayor frecuencia y mayor capacidad en ese rango de precio.
+
+\subsection{Almacenamiento}
+
+La cantidad de almacenamiento no es una prioridad, ya que la simulación no requiere almacenar grandes volúmenes de datos, sino obtener resultados para su estudio. Debido a esto se optó por un modesto M.2 NVMe de 1TB de cuarta generación, cantidad y velocidad suficientes para una fluida ejecución de las simulaciones necesarias.
+
+\subsection{Fuente de poder}
+
+Se puede argumentar que la fuente de poder tiene una capacidad muy por encima de lo requerido para el funcionamiento de la máquina; es importante saber que no se debería llegar a niveles de consumo cercanos a la capacidad que ofrece la fuente. Dicho esto, para dimensionarla correctamente es necesario conocer el consumo de la máquina.
+
+Los componentes con mayor TDP son tanto el procesador como la tarjeta de vídeo. Para este equipo de pruebas, esos valores son: \\ R9 9950X3D TDP = 200 W \\ RX 9060XT TDP = 180 W
+
+Aún sumando el resto de los componentes, el consumo total difícilmente superará los 500 W en carga máxima. Se eligió una CORSAIR RM1000x ATX 3.1 porque, operando muy por debajo de su límite, se mantiene en la zona de máxima eficiencia, reduce el calor generado y deja margen para futuras ampliaciones o picos transitorios sin riesgo de inestabilidad.
+
+\subsection{Refrigeración}
+
+El Ryzen 9 9950X3D, con un TDP de 200 W y un modo de operación que puede sostener altas temperaturas bajo carga multinúcleo, requiere una solución de refrigeración capaz de disipar ese calor de manera continua. Se optó por el CORSAIR Nautilus 360 RS ARGB, un sistema de refrigeración líquida todo en uno con radiador de 360 mm, que ofrece suficiente capacidad térmica para mantener el procesador dentro de sus rangos de funcionamiento óptimos durante las simulaciones más prolongadas, sin alcanzar niveles de ruido molestos.
+
+\subsection{Tarjeta gráfica}
+
+Si bien el núcleo de la simulación de tráfico es intensivo en CPU y memoria, se incluye una XFX Swift AMD Radeon RX 9060XT OC para atender dos propósitos. Por un lado, permite visualizar la simulación en tiempo real con interfaces gráficas fluidas y, eventualmente, emplear aceleración por GPU en los cálculos de renderizado o análisis de datos. Por otro, su arquitectura moderna y 16 GB de VRAM brindan la posibilidad de descargar ciertos algoritmos paralelizables (como el cálculo de trayectorias) si se decide ampliar el modelo, justificando la inversión en un componente que no será un cuello de botella en ningún escenario previsto.
+
+\subsection{Gabinete}
+
+El gabinete CORSAIR 3500X RS ARGB fue escogido por su excelente flujo de aire, con panel frontal mallado y ventiladores ARGB preinstalados que aseguran una ventilación adecuada para todos los componentes. Su diseño de doble cámara facilita una instalación ordenada y permite alojar sin problemas el radiador de 360 mm en la parte superior, contribuyendo a mantener temperaturas controladas durante sesiones de simulación intensivas.
+
+\section{Herramientas \& Entorno}
+
+\subsection{Sistema Operativo}
+
+Windows 11 fue elegido como plataforma base por su amplia compatibilidad con las herramientas de desarrollo seleccionadas, su robusto soporte para subsistemas de ejecución y su integración nativa con entornos de productividad. Además, ofrece el marco adecuado para ejecutar tanto el motor de simulación en C++ como la visualización en tiempo real a través de Unity, sin conflictos de dependencias ni capas adicionales de virtualización.
+
+\subsection{Lenguaje de programación}
+
+C++ 2023 (estándar ISO/IEC 14882:2023, comúnmente conocido como C++23) es la columna vertebral de la simulación. Esta versión introduce mejoras significativas en la gestión de la concurrencia, módulos, y bibliotecas estándar que facilitan la escritura de código más limpio y eficiente. Las características como `std::expected`, `std::mdspan` y las nuevas facilidades para corrutinas permiten manejar la lógica de seguimiento vehicular y la ejecución paralela de los agentes con un rendimiento cercano al máximo teórico del hardware, aspecto esencial para mantener la velocidad de simulación con decenas de miles de agentes.
+
+\subsection{Entorno de desarrollo}
+
+Se emplean dos entornos complementarios que cubren el ciclo completo de desarrollo:
+
+\begin{itemize}
+    \item \textbf{Visual Studio 2026}: Constituye el IDE principal. Su depurador avanzado, las herramientas de profiling de rendimiento y la integración profunda con el compilador MSVC ofrecen un entorno robusto para desarrollar y optimizar el núcleo de la simulación. La capacidad de analizar el uso de CPU y memoria en tiempo real es fundamental para identificar cuellos de botella en las estructuras de datos que representan la red vial.
+    \item \textbf{Visual Studio Code 2026}: Se utiliza como editor ligero para tareas complementarias, como la escritura de scripts de automatización, la configuración de archivos de escena para Unity, y la edición rápida de la documentación del proyecto. Su ecosistema de extensiones facilita la integración con sistemas de control de versiones y contenedores.
+\end{itemize}
+
+\subsection{Teoría de grafos}
+
+La red vial se modela matemáticamente mediante un grafo dirigido $G = (V, E)$, donde los vértices $V$ representan intersecciones y los arcos $E$ representan segmentos de calle con un sentido de circulación definido. Cada arista almacena metadatos como longitud, número de carriles, velocidad máxima y capacidad. Esta abstracción permite aplicar algoritmos clásicos (Dijkstra, A*, búsqueda en anchura) para el cálculo de rutas, la detección de componentes conectados y la optimización de flujos. Durante la simulación, los vehículos consultan dinámicamente el grafo para decidir sus trayectorias, mientras que el motor mantiene actualizadas las condiciones de tráfico (pesos variables) para reflejar congestión en tiempo real.
+
+\newpage
+
+\section{Backend de la Simulación}
+
+\subsection{Subclases}
+
+Un grafo cuenta con vértices y aristas que los conectan, para representar un grafo matemáticamente se pueden utilizar matrices, de esta forma, se pueden representar matrices de diversas formas computacionalmente, sin embargo, la implementación elegida para la mayor eficiencia cuando se trabaja con grafos es el vector de vectores, de esta forma no es una matriz completa en sí misma, sino que solo guarda lo necesario para ahorrar espacio en memoria y tiempo de ejecución.
+
+\subsubsection{Clase Nodo}
+
+\begin{verbatim}
+class Nodo {
+public:
+    int id;
+    Punto pos;
+    std::shared_ptr<Semaforo> semaforo;
+    std::vector<Arista*> salientes;
+    std::vector<Arista*> entrantes;
+
+    Nodo(int id, double x, double y) : id(id), pos{x, y} {}
+};
+\end{verbatim}
+
+\subsubsection{Clase Arista}
+
+\begin{verbatim}
+class Arista {
+public:
+    Nodo* origen;
+    Nodo* destino;
+    double longitud;
+    double velocidadMax;
+    int carriles;
+    std::list<Vehiculo*> vehiculos;
+
+    Arista(Nodo* o, Nodo* d, double velMax = 100.0)
+        : origen(o), destino(d), velocidadMax(velMax), carriles(1) {
+        longitud = std::hypot(d->pos.x - o->pos.x, d->pos.y - o->pos.y);
+        o->salientes.push_back(this);
+        d->entrantes.push_back(this);
+    }
+};
+\end{verbatim}
+
+\newpage
+
+\subsubsection{Clase Vehiculo}
+
+\begin{verbatim}
+class Vehiculo {
+public:
+    Arista* aristaActual;
+    double distanciaRecorrida;
+    double velocidad;
+    std::vector<Arista*> ruta;
+    bool activo;
+
+    Vehiculo(Arista* inicio) :
+        aristaActual(inicio), distanciaRecorrida(0.0),
+        velocidad(inicio->velocidadMax * 0.8), activo(true) {
+        inicio->vehiculos.push_back(this);
+    }
+
+    void actualizar(double dt, const class Grafo& grafo);
+};
+\end{verbatim}
+
+\subsubsection{Clase Semaforo}
+
+\begin{verbatim}
+class Semaforo {
+public:
+    enum Estado { VERDE, AMARILLO, ROJO };
+    Estado estado;
+    double duracionVerde, duracionAmarillo, duracionRojo;
+    double temporizador;
+
+    Semaforo(double v = 5.0, double a = 2.0, double r = 5.0)
+        : estado(ROJO), duracionVerde(v), duracionAmarillo(a), duracionRojo(r),
+          temporizador(0.0) {}
+
+    void actualizar(double dt) {
+        temporizador += dt;
+        if (estado == VERDE && temporizador >= duracionVerde) {
+            estado = AMARILLO; temporizador = 0.0;
+        } else if (estado == AMARILLO && temporizador >= duracionAmarillo) {
+            estado = ROJO; temporizador = 0.0;
+        } else if (estado == ROJO && temporizador >= duracionRojo) {
+            estado = VERDE; temporizador = 0.0;
+        }
+    }
+
+    bool estaAbierto() const { return estado == VERDE || estado == AMARILLO; }
+};
+\end{verbatim}
+
+\subsection{Clase Grafo}
+
+\begin{verbatim}
+class Grafo {
+public:
+    std::vector<std::unique_ptr<Nodo>> nodos;
+    std::vector<std::unique_ptr<Arista>> aristas;
+    std::vector<std::unique_ptr<Vehiculo>> vehiculos;
+
+    Nodo* agregarNodo(int id, double x, double y) {
+        nodos.push_back(std::make_unique<Nodo>(id, x, y));
+        return nodos.back().get();
+    }
+
+    Arista* agregarArista(Nodo* o, Nodo* d, double velMax = 100.0) {
+        aristas.push_back(std::make_unique<Arista>(o, d, velMax));
+        return aristas.back().get();
+    }
+
+    void agregarVehiculo(Vehiculo* v) {
+        vehiculos.push_back(std::unique_ptr<Vehiculo>(v));
+    }
+
+    void actualizar(double dt) {
+        for (auto& n : nodos)
+            if (n->semaforo) n->semaforo->actualizar(dt);
+
+        for (auto& v : vehiculos)
+            if (v->activo) v->actualizar(dt, *this);
+    }
+};
+\end{verbatim}
+
+Elegir la teoría de grafos como base para el proyecto no es una decisión aislada; esta se basa en el funcionamiento de sistemas de GPS así como en la lógica de videojuegos que, en sí mismos, comparten bases con este trabajo, como lo son Cities: Skylines o SimCity. El modelado de carreteras y/o redes de transporte mediante grafos es la base de cómo representamos el movimiento en un entorno urbano hoy en día cuando a vehículos nos referimos.
+
+\newpage
+
+\subsection{Lógica de Movimiento}
+
+\begin{verbatim}
+void Vehiculo::actualizar(double dt, const Grafo& grafo) {
+    if (!activo || aristaActual == nullptr) return;
+
+    double espacioLibre = aristaActual->longitud - distanciaRecorrida;
+    for (auto it = aristaActual->vehiculos.begin();
+         it != aristaActual->vehiculos.end(); ++it) {
+        if (*it == this) {
+            if (std::next(it) != aristaActual->vehiculos.end()) {
+                Vehiculo* delante = *std::next(it);
+                double dist =
+                    delante->distanciaRecorrida - distanciaRecorrida;
+                if (dist < 20.0) {
+                    espacioLibre = 0.0;
+                } else {
+                    espacioLibre = std::min(espacioLibre, dist - 20.0);
+                }
+            }
+            break;
+        }
+    }
+
+    if (espacioLibre < 10.0) {
+        Nodo* nodoDestino = aristaActual->destino;
+        if (nodoDestino->semaforo &&
+            !nodoDestino->semaforo->estaAbierto()) {
+            espacioLibre = 0.0;
+        }
+    }
+
+    double desplazamiento = velocidad * dt;
+    if (desplazamiento > espacioLibre)
+        desplazamiento = espacioLibre;
+    if (desplazamiento <= 0.0) return;
+
+    distanciaRecorrida += desplazamiento;
+
+    \end{verbatim}
+    \newpage
+    \begin{verbatim}
+
+    if (distanciaRecorrida >= aristaActual->longitud) {
+        aristaActual->vehiculos.remove(this);
+
+        if (!ruta.empty()) {
+            Arista* siguiente = ruta.front();
+            ruta.erase(ruta.begin());
+            if (siguiente->origen == aristaActual->destino) {
+                aristaActual = siguiente;
+                distanciaRecorrida = 0.0;
+                aristaActual->vehiculos.push_back(this);
+            } else {
+                activo = false;
+                return;
+            }
+        } else {
+            const auto& salientes =
+                aristaActual->destino->salientes;
+            if (!salientes.empty()) {
+                aristaActual =
+                    salientes[rand() % salientes.size()];
+                distanciaRecorrida = 0.0;
+                aristaActual->vehiculos.push_back(this);
+            } else {
+                activo = false;
+            }
+        }
+    }
+}
+\end{verbatim}
+
+Con una estación de pruebas con la potencia necesaria y un código estructurado como base, queda a disposición del equipo de pruebas su implementación con una API de visualización o el uso de un motor gráfico para representar de manera visual el tráfico en cuestión. El sistema está preparado para la visualización de grandes y pesadas simulaciones con un enorme número de agentes, así como su representación visual, gracias a la implementación de una tarjeta gráfica con la potencia necesaria, dando así un amplio abanico de posibilidades para el equipo de desarrollo.
+
+\end{document}
