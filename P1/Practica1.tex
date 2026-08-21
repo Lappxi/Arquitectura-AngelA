@@ -1,0 +1,44 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+
+\title{Informe practica 1}
+\author{Angel Aragort}
+\date{Agosto 17, 2026}
+
+\begin{document}
+
+\maketitle
+
+\section*{1. ¿Cómo se implementa la recursividad en MIPS32? ¿Qué papel cumple la pila ($sp)?}
+Ya que en MIPS32 el concepto de recursividad así como ciclos y demás cosas no existe como tal mas allá de una implementación con las herramientas que da el lenguaje, para la recursividad dependemos de guardar correctamente las direcciones de retorno que permiten al programa volver desde una función al lugar donde fue usada, para esto se necesita la pila, ya que allí podemos guardar de manera segura y fácil las direcciones de retorno e información que debe de ser persistente entre llamadas.
+
+\section*{2. ¿Qué riesgos de desbordamiento existen? ¿Cómo mitigarlos?}
+El riesgo principal es que la recursión sea muy profunda y la pila se llene, provocando un error. Para evitar esto podemos:
+\begin{itemize}
+    \item Usar la versión iterativa (con bucles) que no gasta la pila.
+    \item Guardar solo los registros estrictamente necesarios en cada llamada para no ocupar tanto espacio.
+\end{itemize}
+
+\section*{3. ¿Qué diferencias encontraste entre una implementación iterativa y una recursiva en 
+cuanto al uso de memoria y registros?}
+La versión recursiva gasta mucho mas espacio porque necesita guardar sus direcciones de retorno con cada llamada, mientras que la iterativa simplemente itera en si misma sin requerir recursos extra, por otro lado, es cierto que la iterativa requiere recursos extra para la cuenta pero eso no es una desventaja ante el consumo de la versión recursiva.
+
+\section*{4. ¿Qué diferencias encontraste entre los ejemplos académicos del libro y un ejercicio 
+completo y operativo en MIPS32?}
+Los ejemplos de los libros suelen ser mas específicos y centrados a ese aspecto en particular, a diferencia de un ejemplo de libro, el programa real necesita mas que solo el código de esos aspectos especificos para que funcione.
+
+\section*{5. Elaborar un tutorial de la ejecución paso a paso en MARS}
+\begin{enumerate}
+    \item Abrimos MARS, cargamos el archivo \texttt{.asm} y lo ensamblamos.
+    \item Usamos el botón "Step" para ir viendo instrucción por instrucción.
+\end{enumerate}
+
+\section*{6. Justificar la elección del enfoque (iterativo o recursivo) según eficiencia y claridad en MIPS}
+Para este problema concreto, el \textbf{iterativo} es claramente muchísimo mas eficiente. Es mucho más rápido y no corre el riesgo de quedarse sin pila. La versión recursiva no obstante es útil para aprender conceptos de pila.
+
+\section*{7. Análisis de resultados}
+Aunque es cierto que ambos enfoques funciones, el enfoque iterativo no corre el riesgo de colapsar con números grandes, por ejemplo, colocando un numero como 14000 necesitaría mucha memoria en la pila para almacenar tantas llamadas, mientras que la versión iterativa simplemente itera hasta que termina sin consumir recursos extra, esto la vuelve mucho mas rápida y eficiente.
+
+\end{document}
