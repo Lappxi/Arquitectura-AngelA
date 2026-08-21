@@ -1,0 +1,121 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+
+\lstset{
+    language=[MIPS]Assembler,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    numbers=left,
+    numberstyle=\tiny,
+    frame=single,
+    breaklines=true
+}
+
+\title{Informe Práctica 2}
+\author{Angel Aragort}
+\date{Agosto 17, 2026}
+
+\begin{document}
+
+\maketitle
+
+\section*{1. ¿Qué diferencias existen entre registros temporales ($t0–$t9) y registros guardados ($s0
+$-s7) y cómo se aplicó esta distinción en la práctica?}
+Los registros temporales (\texttt{\$t0 - \$t9}) son volátiles: el caller puede modificarlos sin necesidad de preservarlos. Por otro lados los registros guardados (\texttt{\$s0 - \$s7}) deben ser preservados por el caller; si una función los modifica, debe restaurar su valor original antes de retornar. Aunque es cierto que uno puede usarlos de la forma que quiera, esta es la convención del lenguaje y debe seguirse estrictamente.
+
+\section*{2. ¿Qué diferencias existen entre los registros $a0–a3$, $v0–v1$, $ra$ y cómo se aplicó esta distinción en la práctica?}
+\begin{itemize}
+    \item \texttt{\$a0-\$a3}: registros de argumentos, con ellos enviamos información a las funciones.
+    \item \texttt{\$v0-\$v1}: registros de retorno de valores, aquí las funciones devuelven su resultado.
+    \item \texttt{\$ra}: registro de enlace o dirección de retorno de \texttt{jal}.
+\end{itemize}
+
+\section*{3. ¿Cómo afecta el uso de registros frente a memoria en el rendimiento de los algoritmos de ordenamiento implementados?}
+Los registros son de acceso inmediato y a diferencia de la memoria, hay una cantidad limitada de registros que pueden ser utilizados, sin embargo esto permite que su uso sea mas directo y eficiente, mientras que usar la memoria aunque beneficioso puede llevar a un consumo mucho mas elevado de recursos significando esto una perdida en el rendimiento.
+
+\section*{4. ¿Qué impacto tiene el uso de estructuras de control (bucles anidados, saltos) en la eficiencia de los algoritmos en MIPS32?}
+Los bucles anidados y los saltos condicionales (\texttt{beq}, \texttt{bne}) introducen penalizaciones por saltos (posibles \textit{branch misprediction} en hardware). En MIPS32, cada instrucción de salto consume un ciclo, y los saltos incondicionales (\texttt{j}, \texttt{jr}) también. Un exceso de saltos reduce la eficiencia. En Quicksort, la partición tiene un bucle simple; en Mergesort, la fusión tiene varios bucles. 
+
+\section*{5. ¿Cuáles son las diferencias de complejidad computacional entre el algoritmo Quicksort y el algoritmo Mergesort? ¿Qué implicaciones tiene esto para la implementación en un entorno MIPS32?}
+\begin{itemize}
+    \item \textbf{Quicksort}: complejidad promedio O(n log n), peor caso O(n²). En MIPS32, el peor caso puede ocurrir con arreglos ya ordenados si se elige un pivote fijo (como el último). 
+    \item \textbf{Mergesort}: complejidad siempre O(n log n), pero requiere O(n) memoria adicional para el arreglo auxiliar. En MIPS32, esto implica reservar espacio estático y gestionar la copia de datos, lo que añade sobrecarga.
+\end{itemize}
+En un entorno con memoria limitada, Quicksort es preferible por su menor uso de memoria; Mergesort es más estable y predecible en tiempo.
+
+\section*{6. ¿Cuáles son las fases del ciclo de ejecución de instrucciones en la arquitectura MIPS32 (camino de datos)? ¿En qué consisten?}
+El ciclo de instrucción en MIPS consta de cinco etapas:
+\begin{enumerate}
+    \item \textbf{Fetch (IF)}: capturar la instrucción desde memoria (usando \texttt{PC}).
+    \item \textbf{Decode (ID)}: decodificar la instrucción y leer los operandos de los registros.
+    \item \textbf{Execute (EX)}: ejecutar la operación (ALU) o calcular dirección efectiva.
+    \item \textbf{Memory (MEM)}: acceso a memoria (para \texttt{lw}/\texttt{sw}).
+    \item \textbf{Write Back (WB)}: escribir el resultado en el registro destino.
+\end{enumerate}
+
+\section*{7. ¿Qué tipo de instrucciones se usaron predominantemente en la práctica (R, I, J) y por qué?}
+\begin{itemize}
+    \item \textbf{Tipo R}: operaciones aritméticas y lógicas (ej. \texttt{add}, \texttt{sub}, \texttt{sll}). Son las más usadas para cálculos de índices y comparaciones.
+    \item \textbf{Tipo I}: instrucciones con inmediato y acceso a memoria (ej. \texttt{addi}, \texttt{lw}, \texttt{sw}, \texttt{beq}, \texttt{bne}). Son fundamentales para bucles, manejo de pila y comparaciones.
+    \item \textbf{Tipo J}: saltos incondicionales (\texttt{j}, \texttt{jal}). Se usan para llamadas a funciones y bucles infinitos.
+\end{itemize}
+
+\section*{8. ¿Cómo se ve afectado el rendimiento si se abusa del uso de instrucciones de salto (j, beq, bne) en lugar de usar estructuras lineales?}
+Cuando se ejecuta un salto, el flujo del programa cambia ya que este va de un lugar del código a otro, abusar de esta función es un riesgo para el espinel si algún salto se ejecuto cuando no debía, así como reduce la eficiencia general debido a lo erratico que puede volverse tener tantos saltos irrelevantes en el codigo.
+
+\section*{9. ¿Qué ventajas ofrece el modelo RISC de MIPS en la implementación de algoritmos básicos como los de ordenamiento?}
+El modelo RISC (conjunto reducido de instrucciones) ofrece:
+\begin{itemize}
+    \item Instrucciones de tamaño fijo, lo que facilita el pipeline.
+    \item Un número limitado de modos de direccionamiento, simplificando el diseño.
+    \item Operaciones de carga/almacenamiento separadas, lo que permite un control explícito de la memoria.
+\end{itemize}
+
+\section*{10. ¿Cómo se usó el modo de ejecución paso a paso (Step, Step Into) en MARS para verificar la correcta ejecución del algoritmo?}
+Al usar \texttt{Step} (F7) o \texttt{Step Into} (F8), podemos ejecutar instrucción por instrucción y observar:
+\begin{itemize}
+    \item El valor de \texttt{PC} (contador de programa).
+    \item Los cambios en los registros.
+    \item El contenido de la pila y las variables en memoria.
+\end{itemize}
+Esto permite verificar que los intercambios, las comparaciones y las llamadas recursivas se realizan correctamente.
+
+\section*{11. ¿Qué herramienta de MARS fue más útil para observar el contenido de los registros y detectar errores lógicos?}
+La ventana de registros a la derecha es la mas útil para este propósito ya que esta te permite visualizar los cambios de los registros en cada instrucción durante la ejecución del programa, permitiendo esto que puedas localizar de manera efectiva cuando el programa esta generando valores incorrectos.
+
+\section*{12. ¿Cómo puede visualizarse en MARS el camino de datos para una instrucción tipo R? (por ejemplo: add)}
+En MARS, al seleccionar \textit{Simulate} → \textit{Data Path} se muestra un diagrama del camino de datos. Para una instrucción \texttt{add}:
+\begin{enumerate}
+    \item IF: se lee la instrucción de memoria.
+    \item ID: se decodifica, se leen los registros fuente.
+    \item EX: la ALU realiza la suma.
+    \item MEM: no hay acceso a memoria.
+    \item WB: se escribe el resultado en el registro destino.
+\end{enumerate}
+
+\section*{13. ¿Cómo puede visualizarse en MARS el camino de datos para una instrucción tipo I? (por ejemplo: lw)}
+Para \texttt{lw}:
+\begin{enumerate}
+    \item IF: captura.
+    \item ID: decodifica, lee registros base.
+    \item EX: la ALU suma el inmediato al registro base para calcular la dirección.
+    \item MEM: se accede a memoria para leer el dato.
+    \item WB: se escribe el dato en el registro destino.
+\end{enumerate}
+
+\section*{14. Análisis y Discusión de Resultados}
+Ambos algoritmos ordenan correctamente el arreglo de prueba. Se observó que:
+\begin{itemize}
+    \item Quicksort es más rápido en casos promedio, pero puede degradarse si el pivote es malo.
+    \item Mergesort es más predecible, pero requiere más instrucciones de copia de memoria, lo que lo hace más lento en la práctica.
+    \item La gestión de la pila en las llamadas recursivas es crítica: un mal manejo puede causar pérdida de datos o desbordamiento.
+\end{itemize}
+Se concluye que la implementación en ensamblador exige un control fino de los registros y la memoria, pero permite optimizar el código para un hardware específico.
+
+\end{document}
